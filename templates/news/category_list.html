@@ -1,0 +1,25 @@
+{% extends 'flatpages/default.html' %}
+{% load custom_filters %}
+
+{% block content %}
+<h2>Категория: {{ category.name }}</h2>
+
+{% if user.is_authenticated %}
+    {% if is_not_subscriber %}
+        <p><a href="{% url 'subscribe' category.id %}" class="btn btn-primary">Подписаться на рассылку</a></p>
+    {% else %}
+        <p>Вы подписаны на эту категорию. <a href="{% url 'unsubscribe' category.id %}" class="btn btn-outline-secondary btn-sm">Отписаться</a></p>
+    {% endif %}
+{% endif %}
+
+<hr>
+{% for post in category_news_list %}
+    <div class="mb-3">
+        <h4><a href="{% url 'post_detail' post.id %}">{{ post.title|censor }}</a></h4>
+        <small class="text-muted">{{ post.date_creation|date:'d.m.Y H:i' }}</small>
+        <p>{{ post.text|censor|truncatechars:120 }}</p>
+    </div>
+{% empty %}
+    <p>В этой категории пока нет публикаций.</p>
+{% endfor %}
+{% endblock content %}

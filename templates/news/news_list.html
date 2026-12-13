@@ -1,0 +1,48 @@
+{% extends 'flatpages/default.html' %}
+{% load custom_filters %}
+
+{% block content %}
+<h1>Все публикации ({{ page_obj.paginator.count }})</h1>
+
+{% if user.is_authenticated and is_not_author %}
+    <p><a href="{% url 'upgrade' %}" class="btn btn-warning btn-sm">Стать автором</a></p>
+{% endif %}
+
+{% for post in posts %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h4 class="card-title"><a href="{% url 'post_detail' post.id %}">{{ post.title|censor }}</a></h4>
+            <p class="text-muted mb-1">
+                {{ post.get_category_type_display }} | {{ post.date_creation|date:'d.m.Y H:i' }} |
+                Категории:
+                {% for cat in post.post_category.all %}
+                    <a href="{% url 'category_list' cat.id %}">{{ cat.name }}</a>{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+            <p class="card-text">{{ post.text|censor|truncatechars:150 }}</p>
+            {% if perms.news.change_post %}
+                <a href="{% url 'post_edit' post.id %}" class="btn btn-sm btn-outline-primary">Редактировать</a>
+            {% endif %}
+            {% if perms.news.delete_post %}
+                <a href="{% url 'post_delete' post.id %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+            {% endif %}
+        </div>
+    </div>
+{% empty %}
+    <p>Публикаций пока нет.</p>
+{% endfor %}
+
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперёд</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock content %}

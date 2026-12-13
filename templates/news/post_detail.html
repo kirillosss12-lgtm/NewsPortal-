@@ -1,0 +1,15 @@
+{% extends 'flatpages/default.html' %}
+{% load custom_filters %}
+
+{% block content %}
+<h1>{{ post.title|censor }}</h1>
+<p class="text-muted">
+    Автор: {{ post.author.author_user.username }} | {{ post.date_creation|date:'d.m.Y H:i' }} |
+    Категории:
+    {% for cat in post.post_category.all %}
+        <a href="{% url 'category_list' cat.id %}">{{ cat.name }}</a>{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+</p>
+<hr>
+<p>{{ post.text|censor }}</p>
+{% endblock content %}
